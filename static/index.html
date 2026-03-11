@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suraya Research Team</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: #1e1e2e;
+    --scout: #00d4aa;
+    --analyst: #ff6b6b;
+    --writer: #ffd93d;
+    --text: #e8e8f0;
+    --muted: #5a5a7a;
+    --glow-scout: rgba(0,212,170,0.15);
+    --glow-analyst: rgba(255,107,107,0.15);
+    --glow-writer: rgba(255,217,61,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown 0.6s ease;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, var(--scout) 0%, var(--writer) 50%, var(--analyst) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 0.05em;
+  }
+
+  /* Agents row */
+  .agents-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 32px;
+    animation: fadeUp 0.6s ease 0.1s both;
+  }
+
+  .agent-card {
+    flex: 1;
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .agent-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    border-radius: 12px;
+  }
+
+  .agent-card.scout::before { background: var(--glow-scout); }
+  .agent-card.analyst::before { background: var(--glow-analyst); }
+  .agent-card.writer::before { background: var(--glow-writer); }
+
+  .agent-card.active::before { opacity: 1; }
+  .agent-card.active { border-color: currentColor; }
+  .agent-card.scout.active { border-color: var(--scout); box-shadow: 0 0 20px var(--glow-scout); }
+  .agent-card.analyst.active { border-color: var(--analyst); box-shadow: 0 0 20px var(--glow-analyst); }
+  .agent-card.writer.active { border-color: var(--writer); box-shadow: 0 0 20px var(--glow-writer); }
+
+  .agent-emoji { font-size: 24px; margin-bottom: 6px; display: block; }
+
+  .agent-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 2px;
+  }
+
+  .scout .agent-name { color: var(--scout); }
+  .analyst .agent-name { color: var(--analyst); }
+  .writer .agent-name { color: var(--writer); }
+
+  .agent-role { font-size: 11px; color: var(--muted); }
+
+  .agent-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: all 0.3s ease;
+  }
+
+  .agent-card.active .status-dot { animation: pulse 1s ease infinite; }
+  .scout.active .status-dot { background: var(--scout); }
+  .analyst.active .status-dot { background: var(--analyst); }
+  .writer.active .status-dot { background: var(--writer); }
+  .agent-card.done .status-dot { background: #44ff88; animation: none; }
+  .agent-card.done .agent-status { color: #44ff88; }
+
+  /* Input */
+  .input-area {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 32px;
+    animation: fadeUp 0.6s ease 0.2s both;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.3s ease;
+  }
+
+  input[type="text"]:focus { border-color: var(--scout); }
+  input[type="text"]::placeholder { color: var(--muted); }
+
+  button {
+    background: linear-gradient(135deg, var(--scout), #00a882);
+    border: none;
+    border-radius: 10px;
+    padding: 14px 24px;
+    color: #000;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  button:hover { transform: translateY(-1px); box-shadow: 0 6px 20px var(--glow-scout); }
+  button:active { transform: translateY(0); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* Output panels */
+  .panels {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    animation: fadeUp 0.6s ease 0.3s both;
+  }
+
+  .panel {
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    display: none;
+  }
+
+  .panel.visible { display: block; }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .panel.scout .panel-header { color: var(--scout); border-bottom-color: rgba(0,212,170,0.2); background: rgba(0,212,170,0.05); }
+  .panel.analyst .panel-header { color: var(--analyst); border-bottom-color: rgba(255,107,107,0.2); background: rgba(255,107,107,0.05); }
+  .panel.writer .panel-header { color: var(--writer); border-bottom-color: rgba(255,217,61,0.2); background: rgba(255,217,61,0.05); }
+
+  .panel-body {
+    padding: 20px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: #c8c8d8;
+    white-space: pre-wrap;
+    min-height: 60px;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 8px; height: 14px;
+    background: currentColor;
+    animation: blink 0.8s step-end infinite;
+    vertical-align: text-bottom;
+    margin-left: 2px;
+    opacity: 0;
+  }
+
+  .cursor.active { opacity: 1; }
+
+  /* Examples */
+  .examples {
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s ease 0.25s both;
+  }
+
+  .examples-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .example-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: var(--surface);
+  }
+
+  .chip:hover { border-color: var(--scout); color: var(--scout); }
+
+  /* Animations */
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo">Suraya AI</div>
+    <h1>Research Team</h1>
+    <p class="subtitle">Three AI agents · One research pipeline · Real-time streaming</p>
+  </header>
+
+  <div class="agents-row">
+    <div class="agent-card scout" id="card-scout">
+      <span class="agent-emoji">🔍</span>
+      <div class="agent-name">Scout</div>
+      <div class="agent-role">Gathers information</div>
+      <div class="agent-status"><span class="status-dot"></span><span class="status-text">Standby</span></div>
+    </div>
+    <div class="agent-card analyst" id="card-analyst">
+      <span class="agent-emoji">🧠</span>
+      <div class="agent-name">Analyst</div>
+      <div class="agent-role">Critiques & finds insights</div>
+      <div class="agent-status"><span class="status-dot"></span><span class="status-text">Standby</span></div>
+    </div>
+    <div class="agent-card writer" id="card-writer">
+      <span class="agent-emoji">✍️</span>
+      <div class="agent-name">Writer</div>
+      <div class="agent-role">Writes final report</div>
+      <div class="agent-status"><span class="status-dot"></span><span class="status-text">Standby</span></div>
+    </div>
+  </div>
+
+  <div class="input-area">
+    <input type="text" id="topicInput" placeholder="Enter a research topic... e.g. 'The future of AI agents'" />
+    <button id="researchBtn" onclick="startResearch()">Research →</button>
+  </div>
+
+  <div class="examples">
+    <div class="examples-label">Try these</div>
+    <div class="example-chips">
+      <span class="chip" onclick="setTopic(this)">AI Agents in 2025</span>
+      <span class="chip" onclick="setTopic(this)">Quantum Computing</span>
+      <span class="chip" onclick="setTopic(this)">Climate Change Solutions</span>
+      <span class="chip" onclick="setTopic(this)">GPT vs Claude</span>
+      <span class="chip" onclick="setTopic(this)">Startup Funding Trends</span>
+    </div>
+  </div>
+
+  <div class="panels">
+    <div class="panel scout" id="panel-scout">
+      <div class="panel-header">🔍 Scout — Research Findings</div>
+      <div class="panel-body" id="output-scout"><span class="cursor" id="cursor-scout"></span></div>
+    </div>
+    <div class="panel analyst" id="panel-analyst">
+      <div class="panel-header">🧠 Analyst — Critical Review</div>
+      <div class="panel-body" id="output-analyst"><span class="cursor" id="cursor-analyst"></span></div>
+    </div>
+    <div class="panel writer" id="panel-writer">
+      <div class="panel-header">✍️ Writer — Final Report</div>
+      <div class="panel-body" id="output-writer"><span class="cursor" id="cursor-writer"></span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function setTopic(el) {
+    document.getElementById('topicInput').value = el.textContent;
+  }
+
+  function setAgentState(agent, state) {
+    const card = document.getElementById(`card-${agent}`);
+    const statusText = card.querySelector('.status-text');
+    const cursor = document.getElementById(`cursor-${agent}`);
+
+    card.classList.remove('active', 'done');
+
+    if (state === 'active') {
+      card.classList.add('active');
+      statusText.textContent = 'Working...';
+      cursor.classList.add('active');
+      document.getElementById(`panel-${agent}`).classList.add('visible');
+    } else if (state === 'done') {
+      card.classList.add('done');
+      statusText.textContent = 'Done ✓';
+      cursor.classList.remove('active');
+    } else {
+      statusText.textContent = 'Standby';
+      cursor.classList.remove('active');
+    }
+  }
+
+  function resetAll() {
+    ['scout', 'analyst', 'writer'].forEach(a => {
+      setAgentState(a, 'standby');
+      document.getElementById(`output-${a}`).innerHTML = `<span class="cursor" id="cursor-${a}"></span>`;
+      document.getElementById(`panel-${a}`).classList.remove('visible');
+    });
+  }
+
+  async function startResearch() {
+    const topic = document.getElementById('topicInput').value.trim();
+    if (!topic) return;
+
+    resetAll();
+    const btn = document.getElementById('researchBtn');
+    btn.disabled = true;
+    btn.textContent = 'Researching...';
+
+    try {
+      const response = await fetch('/research', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ topic })
+      });
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let currentAgent = null;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        const lines = decoder.decode(value).split('\n');
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          const data = JSON.parse(line.slice(6));
+
+          if (data.type === 'agent_start') {
+            currentAgent = data.agent;
+            setAgentState(currentAgent, 'active');
+          } else if (data.type === 'chunk') {
+            const output = document.getElementById(`output-${data.agent}`);
+            const cursor = document.getElementById(`cursor-${data.agent}`);
+            const text = document.createTextNode(data.text);
+            output.insertBefore(text, cursor);
+            output.parentElement.scrollTop = output.parentElement.scrollHeight;
+          } else if (data.type === 'agent_done') {
+            setAgentState(data.agent, 'done');
+          } else if (data.type === 'done') {
+            btn.disabled = false;
+            btn.textContent = 'Research →';
+          }
+        }
+      }
+    } catch (err) {
+      console.error(err);
+      btn.disabled = false;
+      btn.textContent = 'Research →';
+    }
+  }
+
+  document.getElementById('topicInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') startResearch();
+  });
+</script>
+</body>
+</html>
