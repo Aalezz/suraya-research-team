@@ -43,6 +43,13 @@ python server.py
 http://localhost:8000
 ```
 
+### Or run it free, without an API key
+
+- **In Colab:** [open the notebook](https://colab.research.google.com/github/Aalezz/suraya-research-team/blob/main/colab.ipynb) and choose Run all.
+- **On your computer:** install [Ollama](https://ollama.com/download), run `ollama pull gemma3:12b`, and use the four lines marked in `.env.example`.
+
+In this mode Scout reads the best matching Wikipedia articles instead of searching the whole web, and a smaller model writes the report, so expect less depth.
+
 ---
 
 ## 🗂️ Project Structure
@@ -53,6 +60,7 @@ suraya-research-team/
 ├── agents/
 │   ├── base.py            # Base agent with Claude streaming
 │   ├── scout.py           # Scout — gathers information
+│   ├── wikipedia.py       # Free search for running without an API key
 │   ├── analyst.py         # Analyst — critiques & finds insights
 │   └── writer.py          # Writer — final polished report
 ├── static/
@@ -66,14 +74,14 @@ suraya-research-team/
 
 ## 🔑 API Key
 
-Get an Anthropic API key at 👉 [console.anthropic.com](https://console.anthropic.com)
+Get an Anthropic API key at 👉 [console.anthropic.com](https://console.anthropic.com). The free mode above does not need one.
 
 ---
 
 ## 🧪 Tests
 
 ```bash
-pip install pytest httpx && pytest
+pip install pytest && pytest
 ```
 
 ---

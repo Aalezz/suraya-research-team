@@ -3,11 +3,13 @@ import json
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
+import httpx
 import pytest
 from anthropic import AsyncAnthropic
 from fastapi.testclient import TestClient
 
 import server
+from agents import wikipedia
 from agents.base import BaseAgent
 
 
@@ -85,6 +87,32 @@ def test_paused_search_is_continued(claude):
         "first half second half"
     )
     assert requests[1]["messages"][1]["role"] == "assistant"
+
+
+def test_free_mode_reads_wikipedia_instead_of_searching_the_web(claude, monkeypatch):
+    requests, replies = claude
+    pages = [
+        {"index": 2, "title": "Second", "fullurl": "https://en.wikipedia.org/wiki/Second", "extract": "second text"},
+        {"index": 1, "title": "First", "fullurl": "https://en.wikipedia.org/wiki/First", "extract": "first text"},
+        {"index": 3, "title": "Empty", "fullurl": "https://en.wikipedia.org/wiki/Empty"},
+    ]
+    seen = []
+
+    def answer(request):
+        seen.append(request.url)
+        return httpx.Response(200, json={"query": {"pages": pages}})
+
+    client = httpx.AsyncClient
+    monkeypatch.setenv("SEARCH", "wikipedia")
+    monkeypatch.setattr(wikipedia.httpx, "AsyncClient", lambda **o: client(transport=httpx.MockTransport(answer), **o))
+    replies += [reply("scout facts"), reply("analyst notes"), reply("final report")]
+    events = research("الطاقة الشمسية")
+
+    assert seen[0].host == "ar.wikipedia.org"
+    assert [[s["title"] for s in e["sources"]] for e in events if e["type"] == "sources"] == [["First", "Second"]]
+    assert "tools" not in requests[0]
+    prompt = requests[0]["messages"][0]["content"]
+    assert prompt.index("first text") < prompt.index("second text")
 
 
 def test_failure_reaches_the_browser_without_details(claude):
