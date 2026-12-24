@@ -403,6 +403,23 @@
     });
   }
 
+  function showSources(agent, sources) {
+    const output = document.getElementById(`output-${agent}`);
+    const cursor = document.getElementById(`cursor-${agent}`);
+    if (sources.length) output.insertBefore(document.createTextNode('\n\nSources:\n'), cursor);
+    sources.forEach(({ url, title }) => {
+      if (!/^https?:\/\//.test(url)) return;
+      const link = document.createElement('a');
+      link.href = url;
+      link.textContent = title;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.style.color = 'inherit';
+      output.insertBefore(link, cursor);
+      output.insertBefore(document.createTextNode('\n'), cursor);
+    });
+  }
+
   async function startResearch() {
     const topic = document.getElementById('topicInput').value.trim();
     if (!topic) return;
@@ -422,12 +439,16 @@
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let currentAgent = null;
+      let buffer = '';
 
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
 
-        const lines = decoder.decode(value).split('\n');
+        // A network chunk can end mid-event, so keep the unfinished line for the next one.
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
         for (const line of lines) {
           if (!line.startsWith('data: ')) continue;
           const data = JSON.parse(line.slice(6));
@@ -441,6 +462,10 @@
             const text = document.createTextNode(data.text);
             output.insertBefore(text, cursor);
             output.parentElement.scrollTop = output.parentElement.scrollHeight;
+          } else if (data.type === 'sources') {
+            showSources(data.agent, data.sources);
+          } else if (data.type === 'error') {
+            throw new Error(data.message);
           } else if (data.type === 'agent_done') {
             setAgentState(data.agent, 'done');
           } else if (data.type === 'done') {
@@ -451,6 +476,8 @@
       }
     } catch (err) {
       console.error(err);
+      const panel = document.querySelector('.agent-card.active') || document.getElementById('card-scout');
+      panel.querySelector('.status-text').textContent = err.message;
       btn.disabled = false;
       btn.textContent = 'Research →';
     }

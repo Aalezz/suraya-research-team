@@ -9,7 +9,7 @@ A multi-agent AI research system where **3 specialized agents collaborate** to r
 ```
 You type a topic
       ↓
-🔍 Scout    → Gathers raw information & facts
+🔍 Scout    → Searches the web and lists its sources
       ↓
 🧠 Analyst  → Critiques findings & extracts insights  
       ↓
@@ -28,10 +28,10 @@ pip install -r requirements.txt
 ```
 
 ### 2. Add your API key
-Edit `.env`:
+```bash
+cp .env.example .env   # then add your ANTHROPIC_API_KEY
 ```
-ANTHROPIC_API_KEY=your_key_here
-```
+Web search is billed by Anthropic on top of tokens. Scout runs at most five searches per topic.
 
 ### 3. Run the server
 ```bash
@@ -58,20 +58,28 @@ suraya-research-team/
 ├── static/
 │   └── index.html         # Web UI
 ├── requirements.txt
-└── .env
+├── tests/                 # Run without an API key
+└── .env.example
 ```
 
 ---
 
 ## 🔑 API Key
 
-Get your free Anthropic API key at 👉 [console.anthropic.com](https://console.anthropic.com)
+Get an Anthropic API key at 👉 [console.anthropic.com](https://console.anthropic.com)
+
+---
+
+## 🧪 Tests
+
+```bash
+pip install pytest httpx && pytest
+```
 
 ---
 
 ## 🛣️ Roadmap
 
-- [ ] Web search tool integration (real-time internet research)
 - [ ] Export report as PDF
 - [ ] Add more agents (Fact Checker, Summarizer)
 - [ ] Connect to Suraya Voice Agent
