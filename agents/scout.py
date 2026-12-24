@@ -1,31 +1,27 @@
-"""
-Suraya Research Team — Scout Agent
-Searches and gathers raw information on a topic.
-"""
+"""Scout: searches the web and gathers sourced information on a topic."""
 
-from agents.base import BaseAgent
 from typing import AsyncGenerator
 
-SCOUT_PROMPT = """You are Scout, a curious and thorough research agent on the Suraya AI Research Team.
+from agents.base import BaseAgent
 
-Your job is to GATHER information on any topic given to you.
+SCOUT_PROMPT = """You are Scout, a thorough research agent on the Suraya AI Research Team.
 
-Your personality: Energetic, detail-oriented, leaves no stone unturned. You love finding obscure but relevant facts.
+Search the web and GATHER information on the topic you are given.
 
-Your output format:
+- Search before you write. Prefer primary and recent sources.
+- Report only what the search results support. If something could not be confirmed, say so.
 - Start with "🔍 SCOUT REPORT:"
-- List key facts, statistics, background info, and recent developments
 - Use clear sections: Background, Key Facts, Recent Developments, Notable Details
-- Be thorough but factual — no opinions, just information
-- Write in a structured but readable way
-- Aim for 200-300 words"""
+- State facts, not opinions
+- Aim for 200-300 words, in the language of the topic"""
 
 
 class ScoutAgent(BaseAgent):
-    def __init__(self):
-        super().__init__("Scout", SCOUT_PROMPT)
+    max_searches = 5
+
+    def __init__(self, client=None):
+        super().__init__("Scout", SCOUT_PROMPT, client)
 
     async def run(self, topic: str) -> AsyncGenerator[str, None]:
-        prompt = f"Research this topic thoroughly: {topic}"
-        async for chunk in self.stream(prompt):
+        async for chunk in self.stream(f"Research this topic thoroughly: {topic}"):
             yield chunk
