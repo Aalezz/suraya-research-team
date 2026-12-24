@@ -23,8 +23,8 @@ Your output format:
 
 
 class AnalystAgent(BaseAgent):
-    def __init__(self):
-        super().__init__("Analyst", ANALYST_PROMPT)
+    def __init__(self, client=None):
+        super().__init__("Analyst", ANALYST_PROMPT, client)
 
     async def run(self, topic: str, scout_output: str) -> AsyncGenerator[str, None]:
         prompt = f"""Topic: {topic}
