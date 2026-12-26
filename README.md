@@ -1,4 +1,4 @@
-# 🤖 Suraya Research Team — Multi-Agent System
+# 🤖 Surayai Research Team — Multi-Agent System
 
 A multi-agent AI research system where **3 specialized agents collaborate** to research any topic and produce a polished report. Built with Python, FastAPI, and Claude AI.
 
